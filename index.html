@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel XAUUSD – Semáforo de entrada</title>
+<meta name="claude:search" content="Painel em tempo real para operar ouro (XAUUSD) que mostra um semáforo de entrada: verde, amarelo ou vermelho conforme notícias econômicas dos EUA, aberturas e fechamentos das sessões de Sydney, Tóquio, Londres e Nova York, rollover e fim de semana. Tem relógios mundiais, linha do tempo de 24 horas, contagem regressiva para as próximas notícias e lista editável de eventos. Parecido com um calendário econômico com horário de sessões forex.">
+<style>
+/* Plano: fundo escuro de terminal, dourado como destaque, semáforo vermelho/amarelo/verde. */
+:root{--bg:#0e1116;--panel:#161b22;--line:#2a313c;--text:#e6edf3;--mute:#8b949e;--gold:#d4a63a;--red:#e5534b;--yel:#e3b341;--grn:#3fb950;--blue:#58a6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 10px;font-weight:600}
+.wrap{max-width:1180px;margin:0 auto;padding:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.mono{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.top h1{margin:0;font-size:20px}.top h1 b{color:var(--gold)}
+.top small{color:var(--mute)}
+</style>
+<div class="top">
+  <h1><b>XAUUSD</b> · Semáforo de entrada</h1>
+  <small id="nowLine" class="mono">Carregando…</small>
+</div>
+
+<style>
+.status{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;border-width:2px}
+.light{width:84px;height:84px;border-radius:50%;background:#333;box-shadow:0 0 0 6px #0003}
+.status.red{border-color:var(--red)}.status.red .light{background:var(--red);box-shadow:0 0 28px var(--red)}
+.status.yel{border-color:var(--yel)}.status.yel .light{background:var(--yel);box-shadow:0 0 28px var(--yel)}
+.status.grn{border-color:var(--grn)}.status.grn .light{background:var(--grn);box-shadow:0 0 28px var(--grn)}
+.verdict{font-size:28px;font-weight:800;line-height:1.1}
+.reasons{margin:8px 0 0;padding-left:18px;color:var(--text)}
+.reasons li{margin:2px 0}
+.next{text-align:right;color:var(--mute);font-size:12px}
+.next .big{display:block;font-size:30px;color:var(--text);font-weight:700}
+@media(max-width:700px){.status{grid-template-columns:auto 1fr}.next{grid-column:1/-1;text-align:left}}
+</style>
+<section class="card status" id="statusCard">
+  <div class="light"></div>
+  <div>
+    <div class="verdict" id="verdict">—</div>
+    <ul class="reasons" id="reasons"></ul>
+  </div>
+  <div class="next">Próxima mudança de status<span class="big mono" id="nextChange">—</span><span id="nextLabel"></span></div>
+</section>
+
+<style>
+.clocks{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:14px 0}
+.clock{padding:12px}
+.clock .city{color:var(--mute);font-size:12px}
+.clock .time{font-size:24px;font-weight:700}
+.clock .st{font-size:12px;margin-top:2px}
+.clock.open{border-color:#3fb95066}.clock.open .st{color:var(--grn)}
+.clock.closed .st{color:var(--mute)}
+.clock.main{border-color:var(--gold)}
+@media(max-width:900px){.clocks{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:500px){.clocks{grid-template-columns:repeat(2,1fr)}}
+</style>
+<section class="clocks" id="clocks"></section>
+
+<style>
+.tl-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tl-head .btns button{background:#21262d;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:5px 10px;cursor:pointer}
+.tl-head .btns button.on{border-color:var(--gold);color:var(--gold)}
+.tl{position:relative;margin-top:10px}
+.lane{display:grid;grid-template-columns:110px 1fr;align-items:center;height:26px}
+.lane .lbl{color:var(--mute);font-size:12px}
+.track{position:relative;height:18px;background:#0d1117;border-radius:4px;overflow:hidden}
+.seg{position:absolute;top:0;bottom:0;border-radius:3px;font-size:10px;line-height:18px;padding-left:4px;white-space:nowrap;overflow:hidden;color:#0e1116;font-weight:600}
+.axis{display:grid;grid-template-columns:110px 1fr;margin-top:4px}
+.ticks{position:relative;height:16px;font-size:10px;color:var(--mute)}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.nowbar{position:absolute;top:0;bottom:20px;width:2px;background:var(--gold);pointer-events:none}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+</style>
+<section class="card">
+  <div class="tl-head">
+    <h2 style="margin:0">Linha do tempo · horário de Brasília</h2>
+    <div class="btns"><button id="dayToday" class="on">Hoje</button> <button id="dayTomorrow">Amanhã</button></div>
+  </div>
+  <div class="tl" id="timeline"></div>
+  <div class="legend">
+    <span><i style="background:var(--red)"></i>Não operar</span>
+    <span><i style="background:var(--yel)"></i>Cuidado</span>
+    <span><i style="background:var(--grn)"></i>Liberado</span>
+    <span><i style="background:var(--blue)"></i>Kill zone (Smart Money)</span>
+  </div>
+</section>
+
+<style>
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse}
+td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:12px}
+.imp{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:700}
+.imp.high{background:#e5534b33;color:var(--red)}.imp.med{background:#e3b34133;color:var(--yel)}
+tr.past td{opacity:.4}
+tr.soon td{background:#e5534b14}
+.cd{white-space:nowrap}
+.src{color:var(--mute);font-size:11px}
+.del{background:none;border:0;color:var(--mute);cursor:pointer;font-size:14px}
+</style>
+<div class="grid2">
+  <section class="card">
+    <h2>Próximas notícias dos EUA (afetam o ouro)</h2>
+    <table class="mono"><thead><tr><th>Quando (BRT)</th><th>Evento</th><th>Falta</th></tr></thead><tbody id="newsBody"></tbody></table>
+    <p class="src" id="feedNote" style="margin:10px 0 0;color:var(--gold)">Agenda automática ainda não carregada.</p>
+    <p class="src" style="margin:6px 0 0">Base fixa: BLS, Census, BEA e Fed (consultadas em 10/12/2026). Seguro-desemprego semanal é previsto às quintas. Confira a semana em <a href="https://www.forexfactory.com/calendar" style="color:var(--blue)">ForexFactory</a> ou <a href="https://br.investing.com/economic-calendar/" style="color:var(--blue)">Investing</a> e adicione abaixo o que faltar (falas do Fed, guerra, tarifas…).</p>
+  </section>
+  <section class="card">
+    <h2>Próximas aberturas e fechamentos</h2>
+    <table class="mono"><thead><tr><th>Quando (BRT)</th><th>Evento</th><th>Falta</th></tr></thead><tbody id="sessBody"></tbody></table>
+  </section>
+</div>
+
+<style>
+.grid3{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:900px){.grid3{grid-template-columns:1fr}}
+form.add{display:grid;grid-template-columns:1fr 90px;gap:8px}
+form.add input,form.add select,.cfg input{background:#0d1117;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 8px;font:inherit;width:100%}
+form.add .full{grid-column:1/-1}
+form.add button,.cfg button{background:var(--gold);color:#111;border:0;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer}
+.cfg{display:grid;grid-template-columns:1fr 80px;gap:8px 10px;align-items:center}
+.rules{margin:0;padding-left:18px;color:var(--mute);font-size:13px}
+.rules b{color:var(--text)}
+</style>
+<div class="grid3">
+  <section class="card">
+    <h2>Adicionar notícia/evento</h2>
+    <form class="add" id="addForm">
+      <input class="full" id="fName" placeholder="Ex.: Fala do Powell, dado da China…" required>
+      <input type="date" id="fDate" required>
+      <input type="time" id="fTime" required>
+      <select id="fImp" class="full"><option value="high">Alto impacto (bloqueia)</option><option value="med">Médio impacto (cuidado)</option></select>
+      <button class="full" type="submit">Adicionar (horário de Brasília)</button>
+    </form>
+    <p class="src" id="storeNote" style="margin:8px 0 0">Eventos adicionados ficam salvos só neste navegador.</p>
+  </section>
+  <section class="card">
+    <h2>Regras do semáforo</h2>
+    <div class="cfg">
+      <label for="cBefore">Minutos sem operar <b>antes</b> de notícia forte</label><input type="number" id="cBefore" min="0" max="180">
+      <label for="cAfter">Minutos sem operar <b>depois</b> de notícia forte</label><input type="number" id="cAfter" min="0" max="240">
+      <label for="cSess">Margem em aberturas/fechamentos (min)</label><input type="number" id="cSess" min="0" max="60">
+    </div>
+    <ul class="rules" style="margin-top:12px">
+      <li><b>Vermelho:</b> janela de notícia forte (FOMC: +90 min), rollover/pausa diária, mercado fechado, feriado.</li>
+      <li><b>Amarelo:</b> notícia média (±15 min), abertura/fechamento de sessão, fixing de Londres, Ásia com pouca liquidez, sexta à tarde.</li>
+      <li><b>Verde:</b> nada acima. Em azul, as kill zones de Londres e NY.</li>
+    </ul>
+  </section>
+</div>
+
+<p class="src" style="margin:14px 2px">Horários de sessão calculados com fuso real de cada cidade (horário de verão automático). "Servidor MT5" assume o padrão NY+7h usado pela maioria das corretoras (ex.: Tickmill); confira no seu terminal. Feriados de fim de ano: confirme com a corretora. Não é recomendação de investimento.</p>
+</div>
+
+<script>
+const BRT='America/Sao_Paulo',NY='America/New_York',LDN='Europe/London',TYO='Asia/Tokyo',SYD='Australia/Sydney';
+const MIN=60000,HR=3600000,DAY=86400000;
+
+// ---------- fuso horário ----------
+const fmtCache={};
+function parts(date,tz){
+  const f=fmtCache[tz]||(fmtCache[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',weekday:'short'}));
+  const o={};for(const p of f.formatToParts(date))o[p.type]=p.value;
+  return{y:+o.year,m:+o.month,d:+o.day,h:+o.hour,mi:+o.minute,s:+o.second,wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(o.weekday)};
+}
+function offset(date,tz){const p=parts(date,tz);return(Date.UTC(p.y,p.m-1,p.d,p.h,p.mi,p.s)-Math.floor(date.getTime()/1000)*1000)/MIN}
+function zoned(y,m,d,h,mi,tz){
+  const g=Date.UTC(y,m-1,d,h,mi);let t=g-offset(new Date(g),tz)*MIN;
+  const o2=offset(new Date(t),tz);t=g-o2*MIN;return t;
+}
+function dayInTz(t,tz,k){const p=parts(new Date(t),tz);const u=new Date(Date.UTC(p.y,p.m-1,p.d+k));return{y:u.getUTCFullYear(),m:u.getUTCMonth()+1,d:u.getUTCDate(),wd:u.getUTCDay()}}
+const pad=n=>String(n).padStart(2,'0');
+function hm(t,tz=BRT){const p=parts(new Date(t),tz);return pad(p.h)+':'+pad(p.mi)}
+const WD=['dom','seg','ter','qua','qui','sex','sáb'];
+function dayLabel(t){const p=parts(new Date(t),BRT),n=parts(new Date(),BRT);
+  const a=Date.UTC(p.y,p.m-1,p.d),b=Date.UTC(n.y,n.m-1,n.d),diff=Math.round((a-b)/DAY);
+  if(diff===0)return'Hoje';if(diff===1)return'Amanhã';return WD[p.wd]+' '+pad(p.d)+'/'+pad(p.m)}
+function dur(ms){if(ms<0)ms=0;const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),ss=s%60;
+  if(d>0)return d+'d '+h+'h';if(h>0)return h+'h '+pad(m)+'m';return m+'m '+pad(ss)+'s'}
+
+// ---------- notícias (horário de Nova York) ----------
+const EVENTS=[
+ ['2026-12-10','08:30','CPI EUA (nov) + núcleo','high','BLS'],
+ ['2026-12-10','08:30','Balança comercial EUA (out)','med','BEA'],
+ ['2026-12-15','08:30','PPI EUA (nov)','high','BLS'],
+ ['2026-12-16','08:30','Vendas no varejo EUA (nov)','high','Census'],
+ ['2026-12-17','08:30','Preços de importação/exportação (nov)','med','BLS'],
+ ['2026-12-23','08:30','PIB EUA 3º tri (3ª estimativa)','high','BEA'],
+ ['2026-12-23','08:30','PCE / renda e gastos pessoais (nov)','high','BEA'],
+ ['2026-12-30','14:00','Ata do FOMC','high','Fed'],
+ ['2027-01-08','08:30','Payroll (NFP) e desemprego (dez)','high','BLS'],
+ ['2027-01-13','08:30','CPI EUA (dez)','high','BLS'],
+ ['2027-01-14','08:30','PPI EUA (dez)','high','BLS'],
+ ['2027-01-15','08:30','Vendas no varejo EUA (dez)','high','Census'],
+ ['2027-01-27','14:00','Decisão de juros FOMC','high','Fed','fomc'],
+ ['2027-01-27','14:30','Coletiva do presidente do Fed','high','Fed','fomc'],
+ ['2027-01-28','08:30','PIB EUA 4º tri (prévia)','high','BEA'],
+];
+const HOLI={'2026-12-25':'Natal – mercado fechado','2027-01-01':'Ano-Novo – mercado fechado'};
+const EARLY={'2026-12-24':'Véspera de Natal – fechamento antecipado','2026-12-31':'Véspera de Ano-Novo – fechamento antecipado'};
+function ymd(o){return o.y+'-'+pad(o.m)+'-'+pad(o.d)}
+
+function store(k,v){try{if(v===undefined){const r=localStorage.getItem(k);return r?JSON.parse(r):null}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+let custom=store('xau_custom')||[];
+let cfg=Object.assign({before:30,after:30,sess:15},store('xau_cfg')||{});
+
+let FEED=[],FEED_AT=null;
+function allNews(){
+  let list=EVENTS.map(([d,t,name,imp,src,f])=>{const[y,m,dd]=d.split('-').map(Number),[h,mi]=t.split(':').map(Number);return{t:zoned(y,m,dd,h,mi,NY),name,imp,src,fomc:!!f}});
+  // seguro-desemprego: quintas 08:30 NY
+  const now=Date.now();
+  for(let k=-2;k<45;k++){const o=dayInTz(now,NY,k);if(o.wd!==4)continue;const key=ymd(o);if(HOLI[key]||EARLY[key])continue;
+    list.push({t:zoned(o.y,o.m,o.d,8,30,NY),name:'Pedidos de seguro-desemprego',imp:'med',src:'previsto'})}
+  // agenda automática (events.json, atualizada pelo GitHub Actions) tem prioridade no mesmo horário
+  if(FEED.length){const times=new Set(FEED.map(f=>Math.round(f.t/MIN)));
+    const hiAt=new Set(FEED.filter(f=>f.imp==='high').map(f=>Math.round(f.t/MIN)));
+    list=list.filter(e=>!times.has(Math.round(e.t/MIN))||(e.imp==='high'&&!hiAt.has(Math.round(e.t/MIN))));
+    list=list.concat(FEED)}
+  custom.forEach((c,i)=>{const[y,m,dd]=c.d.split('-').map(Number),[h,mi]=c.t.split(':').map(Number);list.push({t:zoned(y,m,dd,h,mi,BRT),name:c.name,imp:c.imp,src:'seu evento',ci:i})});
+  return list.sort((a,b)=>a.t-b.t);
+}
+async function loadFeed(){
+  try{const r=await fetch('events.json?'+Math.floor(Date.now()/600000),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+    FEED=(j.events||[]).map(e=>({t:Date.parse(e.t),name:e.name,imp:e.imp,src:'ForexFactory'+(e.forecast?' · prev. '+e.forecast:'')+(e.previous?' · ant. '+e.previous:''),fomc:!!e.fomc})).filter(e=>!isNaN(e.t));
+    FEED_AT=j.updated?Date.parse(j.updated):null;
+    const n=document.getElementById('feedNote');if(n&&FEED_AT)n.textContent='Agenda automática atualizada em '+dayLabel(FEED_AT).toLowerCase()+' às '+hm(FEED_AT)+' (Brasília).';
+    render(true)}catch(e){}
+}
+// ---------- sessões ----------
+const SESS=[
+ {key:'syd',name:'Sydney',tz:SYD,o:7,c:16,col:'#6e7681'},
+ {key:'tyo',name:'Tóquio',tz:TYO,o:9,c:18,col:'#a371f7'},
+ {key:'ldn',name:'Londres',tz:LDN,o:8,c:17,col:'#d4a63a'},
+ {key:'ny',name:'Nova York',tz:NY,o:8,c:17,col:'#58a6ff'},
+];
+function sessIntervals(s,from,to){const out=[];for(let k=-2;k<=Math.ceil((to-from)/DAY)+2;k++){const o=dayInTz(from,s.tz,k);if(o.wd===0||o.wd===6)continue;
+  const a=zoned(o.y,o.m,o.d,s.o,0,s.tz),b=zoned(o.y,o.m,o.d,s.c,0,s.tz);if(b>from-DAY&&a<to+DAY)out.push([a,b])}return out}
+
+// ---------- blocos de status ----------
+function buildBlocks(from,to){
+  const B=[],add=(a,b,lvl,txt,kind)=>{if(b>from-2*DAY&&a<to+2*DAY)B.push({a,b,lvl,txt,kind})};
+  const S=cfg.sess*MIN;
+  allNews().forEach(n=>{
+    if(n.imp==='high'){const after=n.fomc?Math.max(90,cfg.after):cfg.after;add(n.t-cfg.before*MIN,n.t+after*MIN,2,n.name+' às '+hm(n.t),'news')}
+    else add(n.t-15*MIN,n.t+15*MIN,1,n.name+' às '+hm(n.t),'news');
+  });
+  for(let k=-3;k<=Math.ceil((to-from)/DAY)+3;k++){
+    const o=dayInTz(from,NY,k),key=ymd(o);
+    const at=(h,mi)=>zoned(o.y,o.m,o.d,h,mi,NY);
+    // rollover / pausa diária 17h–18h NY (seg–qui) e margem
+    if(o.wd>=1&&o.wd<=4)add(at(16,45),at(18,15),2,'Rollover/pausa diária – spread alto','roll');
+    if(o.wd===5){add(at(15,0),at(17,0),1,'Sexta à tarde – fim de semana chegando','fri');add(at(16,45),at(17,0),2,'Fechamento semanal','roll')}
+    // fim de semana: sex 17h -> dom 18h NY
+    if(o.wd===5)add(at(17,0),zoned(o.y,o.m,o.d+2,18,15,NY),2,'Mercado fechado (fim de semana)','closed');
+    if(HOLI[key])add(at(0,0),at(23,59)+MIN,2,HOLI[key],'closed');
+    if(EARLY[key]){add(at(12,0),at(13,30),1,EARLY[key]+' (confirme na corretora)','early');add(at(13,30),at(18,0),2,EARLY[key],'closed')}
+    if(o.wd>=1&&o.wd<=5){
+      add(at(9,30)-S,at(9,30)+S,1,'Abertura da bolsa de NY (NYSE) às '+hm(at(9,30)),'sess');
+      add(at(2,0),at(5,0),0,'Kill zone de Londres','kz');add(at(7,0),at(10,0),0,'Kill zone de Nova York','kz');
+    }
+  }
+  SESS.forEach(s=>sessIntervals(s,from,to).forEach(([a,b])=>{
+    if(s.key==='syd')return;
+    add(a-S,a+S,1,'Abertura de '+s.name+' às '+hm(a),'sess');
+    if(s.key!=='ny')add(b-S,b+S,1,'Fechamento de '+s.name+' às '+hm(b),'sess');
+  }));
+  // fixing de Londres (leilão LBMA 15h Londres)
+  sessIntervals(SESS[2],from,to).forEach(([a])=>{const p=parts(new Date(a),LDN);const f=zoned(p.y,p.m,p.d,15,0,LDN);add(f-10*MIN,f+10*MIN,1,'Fixing do ouro em Londres (LBMA) às '+hm(f),'fix')});
+  // Ásia com pouca liquidez: após rollover até margem antes de Londres
+  sessIntervals(SESS[2],from,to).forEach(([a])=>{const p=parts(new Date(a-DAY),NY);add(zoned(p.y,p.m,p.d,18,15,NY),a-S,1,'Sessão asiática – pouca liquidez, falsos rompimentos','asia')});
+  return B;
+}
+function statusAt(t,B){let lvl=-1,act=[];for(const b of B)if(t>=b.a&&t<b.b){act.push(b);if(b.kind!=='kz')lvl=Math.max(lvl,b.lvl)}
+  return{lvl:lvl<0?0:lvl,act}}
+function lvlCode(s){return s.lvl===2?'red':s.lvl===1?'yel':'grn'}
+
+// ---------- render ----------
+let viewDay=0;
+let cacheB=null,cacheT=0;
+function render(f){
+  force=!!f;
+  const now=Date.now();
+  if(force||!cacheB||now-cacheT>60000){cacheB=buildBlocks(now-DAY,now+10*DAY);cacheT=now}
+  const B=cacheB;
+  const p=parts(new Date(now),BRT);
+  document.getElementById('nowLine').textContent=WD[p.wd]+' '+pad(p.d)+'/'+pad(p.m)+'/'+p.y+' · '+hm(now)+':'+pad(p.s)+' (Brasília)';
+
+  // status
+  const st=statusAt(now,B),code=lvlCode(st);
+  const card=document.getElementById('statusCard');card.className='card status '+code;
+  document.getElementById('verdict').textContent=code==='red'?'NÃO OPERE AGORA':code==='yel'?'CUIDADO – só setup A+':'LIBERADO PARA OPERAR';
+  const rs=st.act.filter(b=>b.kind!=='kz'||true).sort((a,b)=>b.lvl-a.lvl);
+  const ul=document.getElementById('reasons');ul.innerHTML='';
+  const seen=new Set();
+  (rs.length?rs:[{txt:'Nenhuma notícia, abertura ou fechamento por perto',lvl:0}]).forEach(b=>{if(seen.has(b.txt))return;seen.add(b.txt);const li=document.createElement('li');
+    li.textContent=(b.kind==='kz'?'🔵 ':b.lvl===2?'🔴 ':b.lvl===1?'🟡 ':'🟢 ')+b.txt;ul.appendChild(li)});
+  // próxima mudança
+  let nxt=null;const edges=[...new Set(B.flatMap(b=>[b.a,b.b]))].filter(t=>t>now).sort((a,b)=>a-b);
+  for(const t of edges){const s=statusAt(t,B);if(lvlCode(s)!==code){nxt={t,s};break}}
+  document.getElementById('nextChange').textContent=nxt?dur(nxt.t-now):'—';
+  document.getElementById('nextLabel').textContent=nxt?('vira '+(lvlCode(nxt.s)==='red'?'🔴 vermelho':lvlCode(nxt.s)==='yel'?'🟡 amarelo':'🟢 verde')+' · '+dayLabel(nxt.t).toLowerCase()+' '+hm(nxt.t)):'';
+
+  // relógios
+  const nyP=parts(new Date(now),NY);const srv=new Date(Date.UTC(nyP.y,nyP.m-1,nyP.d,nyP.h,nyP.mi,nyP.s)+7*HR);
+  const cl=[{n:'Brasília',tz:BRT,main:1},...SESS.map(s=>({n:s.name,tz:s.tz,s}))];
+  let html=cl.map(c=>{const t=hm(now,c.tz);let stx='Seu horário',cls='main';
+    if(c.s){const open=sessIntervals(c.s,now-DAY,now+DAY).some(([a,b])=>now>=a&&now<b);cls=open?'open':'closed';stx=open?'● Sessão aberta':'○ Fechada'}
+    return`<div class="card clock ${cls}"><div class="city">${c.n}</div><div class="time mono">${t}</div><div class="st">${stx}</div></div>`}).join('');
+  html+=`<div class="card clock closed"><div class="city">Servidor MT5 (NY+7)</div><div class="time mono">${pad(srv.getUTCHours())}:${pad(srv.getUTCMinutes())}</div><div class="st">${statusAt(now,B).act.some(b=>b.kind==='closed')?'Mercado fechado':'Ouro negociando'}</div></div>`;
+  document.getElementById('clocks').innerHTML=html;
+
+  if(force||now-lastTl>30000){renderTimeline(now,B);lastTl=now}
+  renderNews(now);renderSess(now);
+}
+let lastTl=0,force=false;
+
+function renderTimeline(now,B){
+  const o=dayInTz(now,BRT,viewDay),d0=zoned(o.y,o.m,o.d,0,0,BRT),d1=d0+DAY;
+  const pct=t=>Math.max(0,Math.min(100,(t-d0)/DAY*100));
+  const seg=(a,b,col,txt)=>{if(b<=d0||a>=d1)return'';return`<div class="seg" title="${txt} ${hm(a)}–${hm(b)}" style="left:${pct(a)}%;width:${pct(b)-pct(a)}%;background:${col}">${txt}</div>`};
+  let h='';
+  SESS.forEach(s=>{h+=`<div class="lane"><div class="lbl">${s.name}</div><div class="track">${sessIntervals(s,d0,d1).map(([a,b])=>seg(a,b,s.col,hm(a)+'–'+hm(b))).join('')}</div></div>`});
+  h+=`<div class="lane"><div class="lbl">Kill zones</div><div class="track">${B.filter(b=>b.kind==='kz').map(b=>seg(b.a,b.b,'var(--blue)',b.txt.replace('Kill zone de ',''))).join('')}</div></div>`;
+  h+=`<div class="lane"><div class="lbl">Notícias</div><div class="track">${allNews().filter(n=>n.t>=d0&&n.t<d1).map(n=>seg(n.t-4*MIN,n.t+4*MIN,n.imp==='high'?'var(--red)':'var(--yel)','')).join('')}</div></div>`;
+  // status amostrado a cada 5 min
+  let s='',cur=null,start=d0;
+  for(let t=d0;t<=d1;t+=5*MIN){const c=t<d1?lvlCode(statusAt(t,B)):null;if(c!==cur){if(cur)s+=seg(start,t,cur==='red'?'var(--red)':cur==='yel'?'var(--yel)':'var(--grn)','');cur=c;start=t}}
+  h+=`<div class="lane"><div class="lbl"><b style="color:var(--text)">Semáforo</b></div><div class="track" style="height:22px">${s}</div></div>`;
+  h+=`<div class="axis"><div></div><div class="ticks">${[0,3,6,9,12,15,18,21,24].map(x=>`<span style="left:${x/24*100}%">${pad(x%24)}h</span>`).join('')}</div></div>`;
+  if(now>=d0&&now<d1)h+=`<div style="position:absolute;left:110px;right:0;top:0;bottom:0;pointer-events:none"><div class="nowbar" style="left:${pct(now)}%"></div></div>`;
+  document.getElementById('timeline').innerHTML=h;
+}
+
+function renderNews(now){
+  const rows=allNews().filter(n=>n.t>now-3*HR).slice(0,14);
+  document.getElementById('newsBody').innerHTML=rows.map(n=>{const past=n.t<now,soon=!past&&n.t-now<2*HR;
+    return`<tr class="${past?'past':soon?'soon':''}"><td>${dayLabel(n.t)}<br><b>${hm(n.t)}</b></td><td><span class="imp ${n.imp}">${n.imp==='high'?'ALTO':'MÉDIO'}</span> ${n.name}<br><span class="src">${n.src}</span>${n.ci!==undefined?` <button class="del" data-i="${n.ci}" title="Remover">✕</button>`:''}</td><td class="cd">${past?'saiu':dur(n.t-now)}</td></tr>`}).join('')||'<tr><td colspan="3">Sem eventos cadastrados.</td></tr>';
+}
+
+function renderSess(now){
+  const ev=[];
+  SESS.forEach(s=>sessIntervals(s,now-DAY,now+4*DAY).forEach(([a,b])=>{ev.push({t:a,txt:'Abre '+s.name});ev.push({t:b,txt:'Fecha '+s.name})}));
+  for(let k=0;k<5;k++){const o=dayInTz(now,NY,k);if(o.wd>=1&&o.wd<=5){ev.push({t:zoned(o.y,o.m,o.d,9,30,NY),txt:'Abre bolsa de NY (NYSE)'});ev.push({t:zoned(o.y,o.m,o.d,17,0,NY),txt:o.wd===5?'Fechamento semanal do ouro':'Rollover / pausa do ouro'})}}
+  const rows=ev.filter(e=>e.t>now).sort((a,b)=>a.t-b.t).slice(0,10);
+  document.getElementById('sessBody').innerHTML=rows.map(e=>`<tr><td>${dayLabel(e.t)} <b>${hm(e.t)}</b></td><td>${e.txt}</td><td class="cd">${dur(e.t-now)}</td></tr>`).join('');
+}
+
+// ---------- interações ----------
+document.getElementById('dayToday').onclick=()=>{viewDay=0;toggleDay()};
+document.getElementById('dayTomorrow').onclick=()=>{viewDay=1;toggleDay()};
+function toggleDay(){document.getElementById('dayToday').classList.toggle('on',viewDay===0);document.getElementById('dayTomorrow').classList.toggle('on',viewDay===1);render(true)}
+document.getElementById('addForm').addEventListener('submit',e=>{e.preventDefault();
+  custom.push({name:document.getElementById('fName').value.trim(),d:document.getElementById('fDate').value,t:document.getElementById('fTime').value,imp:document.getElementById('fImp').value});
+  store('xau_custom',custom);e.target.reset();setDefaultDate();render(true)});
+document.getElementById('newsBody').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;custom.splice(+b.dataset.i,1);store('xau_custom',custom);render(true)});
+[['cBefore','before'],['cAfter','after'],['cSess','sess']].forEach(([id,k])=>{const el=document.getElementById(id);el.value=cfg[k];el.addEventListener('change',()=>{const v=Math.max(0,parseInt(el.value)||0);cfg[k]=v;el.value=v;store('xau_cfg',cfg);render(true)})});
+function setDefaultDate(){const p=parts(new Date(),BRT);document.getElementById('fDate').value=p.y+'-'+pad(p.m)+'-'+pad(p.d)}
+setDefaultDate();
+try{localStorage.setItem('xau_t','1')}catch(e){document.getElementById('storeNote').textContent='Este navegador não está salvando dados: eventos adicionados somem ao recarregar.'}
+render(true);setInterval(render,1000);loadFeed();setInterval(loadFeed,30*60000);
+</script>
+</body>
+</html>
