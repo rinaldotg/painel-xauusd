@@ -1,1 +1,86 @@
-{"updated": null, "events": []}
+{
+ "updated": "2026-12-10T13:47:00Z",
+ "source": "ForexFactory (FairEconomy feed)",
+ "events": [
+  {
+   "t": "2026-12-08T14:30:00Z",
+   "name": "Treasury Sec Bessent Speaks",
+   "imp": "med",
+   "forecast": "",
+   "previous": "",
+   "fomc": false
+  },
+  {
+   "t": "2026-12-09T19:00:00Z",
+   "name": "Decisão de juros FOMC",
+   "imp": "high",
+   "forecast": "4.25%",
+   "previous": "4.00%",
+   "fomc": true
+  },
+  {
+   "t": "2026-12-09T19:00:00Z",
+   "name": "Projeções do FOMC",
+   "imp": "high",
+   "forecast": "",
+   "previous": "",
+   "fomc": true
+  },
+  {
+   "t": "2026-12-09T19:00:00Z",
+   "name": "Comunicado do FOMC",
+   "imp": "high",
+   "forecast": "",
+   "previous": "",
+   "fomc": true
+  },
+  {
+   "t": "2026-12-09T19:30:00Z",
+   "name": "Coletiva do presidente do Fed",
+   "imp": "high",
+   "forecast": "",
+   "previous": "",
+   "fomc": true
+  },
+  {
+   "t": "2026-12-10T13:30:00Z",
+   "name": "Núcleo do CPI (mensal)",
+   "imp": "high",
+   "forecast": "0.2%",
+   "previous": "0.3%",
+   "fomc": false
+  },
+  {
+   "t": "2026-12-10T13:30:00Z",
+   "name": "Core CPI y/y",
+   "imp": "high",
+   "forecast": "2.9%",
+   "previous": "2.6%",
+   "fomc": false
+  },
+  {
+   "t": "2026-12-10T13:30:00Z",
+   "name": "CPI EUA (mensal)",
+   "imp": "high",
+   "forecast": "-0.1%",
+   "previous": "0.4%",
+   "fomc": false
+  },
+  {
+   "t": "2026-12-10T13:30:00Z",
+   "name": "CPI EUA (anual)",
+   "imp": "high",
+   "forecast": "3.7%",
+   "previous": "3.7%",
+   "fomc": false
+  },
+  {
+   "t": "2026-12-11T19:00:00Z",
+   "name": "FOMC Member Waller Speaks",
+   "imp": "med",
+   "forecast": "",
+   "previous": "",
+   "fomc": true
+  }
+ ]
+}
