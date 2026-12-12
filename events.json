@@ -1,47 +1,7 @@
 {
- "updated": "2026-12-10T13:47:00Z",
+ "updated": "2026-12-12T02:34:02Z",
  "source": "ForexFactory (FairEconomy feed)",
  "events": [
-  {
-   "t": "2026-12-08T14:30:00Z",
-   "name": "Treasury Sec Bessent Speaks",
-   "imp": "med",
-   "forecast": "",
-   "previous": "",
-   "fomc": false
-  },
-  {
-   "t": "2026-12-09T19:00:00Z",
-   "name": "Decisão de juros FOMC",
-   "imp": "high",
-   "forecast": "4.25%",
-   "previous": "4.00%",
-   "fomc": true
-  },
-  {
-   "t": "2026-12-09T19:00:00Z",
-   "name": "Projeções do FOMC",
-   "imp": "high",
-   "forecast": "",
-   "previous": "",
-   "fomc": true
-  },
-  {
-   "t": "2026-12-09T19:00:00Z",
-   "name": "Comunicado do FOMC",
-   "imp": "high",
-   "forecast": "",
-   "previous": "",
-   "fomc": true
-  },
-  {
-   "t": "2026-12-09T19:30:00Z",
-   "name": "Coletiva do presidente do Fed",
-   "imp": "high",
-   "forecast": "",
-   "previous": "",
-   "fomc": true
-  },
   {
    "t": "2026-12-10T13:30:00Z",
    "name": "Núcleo do CPI (mensal)",
