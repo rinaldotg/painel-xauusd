@@ -1,23 +1,7 @@
 {
- "updated": "2026-12-16T19:29:38Z",
+ "updated": "2026-12-17T15:51:31Z",
  "source": "ForexFactory (FairEconomy feed)",
  "events": [
-  {
-   "t": "2026-12-15T13:30:00Z",
-   "name": "Núcleo do PPI (mensal)",
-   "imp": "high",
-   "forecast": "0.2%",
-   "previous": "0.3%",
-   "fomc": false
-  },
-  {
-   "t": "2026-12-15T13:30:00Z",
-   "name": "PPI EUA (mensal)",
-   "imp": "high",
-   "forecast": "-0.1%",
-   "previous": "0.3%",
-   "fomc": false
-  },
   {
    "t": "2026-12-16T13:30:00Z",
    "name": "Vendas no varejo (núcleo)",
