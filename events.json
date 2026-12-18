@@ -1,23 +1,7 @@
 {
- "updated": "2026-12-17T15:51:31Z",
+ "updated": "2026-12-18T15:49:46Z",
  "source": "ForexFactory (FairEconomy feed)",
  "events": [
-  {
-   "t": "2026-12-16T13:30:00Z",
-   "name": "Vendas no varejo (núcleo)",
-   "imp": "high",
-   "forecast": "-0.1%",
-   "previous": "0.6%",
-   "fomc": false
-  },
-  {
-   "t": "2026-12-16T13:30:00Z",
-   "name": "Vendas no varejo",
-   "imp": "high",
-   "forecast": "0.0%",
-   "previous": "0.2%",
-   "fomc": false
-  },
   {
    "t": "2026-12-17T13:30:00Z",
    "name": "Philly Fed Manufacturing Index",
