@@ -1,15 +1,7 @@
 {
- "updated": "2026-12-18T15:49:46Z",
+ "updated": "2026-12-19T15:01:46Z",
  "source": "ForexFactory (FairEconomy feed)",
  "events": [
-  {
-   "t": "2026-12-17T13:30:00Z",
-   "name": "Philly Fed Manufacturing Index",
-   "imp": "med",
-   "forecast": "12.3",
-   "previous": "6.3",
-   "fomc": false
-  },
   {
    "t": "2026-12-18T15:00:00Z",
    "name": "Revised UoM Consumer Sentiment",
